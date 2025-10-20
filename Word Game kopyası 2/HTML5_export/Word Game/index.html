@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+<meta name="generator" content="Construct 3">
+	<meta name="description" content="Find all the words in this word game">
+	<link rel="manifest" href="appmanifest.json">
+	<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<div id="fb-root"></div>
+
+	<noscript>
+		<div id="notSupportedWrap">
+			<h2 id="notSupportedTitle">This content requires JavaScript</h2>
+			<p class="notSupportedMessage">JavaScript appears to be disabled. Please enable it to view this content.</p>
+		</div>
+	</noscript>
+	<!-- Her açılışta ilerlemeyi sıfırla -->
+	<script>
+	(function(){
+		try{ localStorage.clear(); sessionStorage.clear && sessionStorage.clear(); }catch(e){}
+		try{
+			if(typeof indexedDB!=="undefined" && indexedDB.databases){
+				indexedDB.databases().then(dbs=>{ dbs.forEach(db=>{ try{ indexedDB.deleteDatabase(db.name); }catch(_){} }); });
+			}else if(typeof indexedDB!=="undefined"){
+				["c3storage","c3localstorage","construct-localstorage","localforage","keyvaluepairs","offline"].forEach(n=>{ try{ indexedDB.deleteDatabase(n); }catch(_){} });
+			}
+		}catch(e){}
+		try{
+			if('caches' in window){ caches.keys().then(keys=>keys.forEach(k=>caches.delete(k))); }
+			if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())); }
+		}catch(e){}
+	})();
+	</script>
+	<!-- Download card overlay -->
+	<div id="downloadOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;">
+		<div style="background:#ffffff;width:92%;max-width:400px;border-radius:16px;padding:20px 18px;box-shadow:0 18px 60px rgba(0,0,0,.25);text-align:center;">
+			<img src="logo.webp" alt="Daha fazlası için uygulamayı indir" width="64" height="64" style="border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.15);margin-bottom:12px;" />
+			<h3 style="margin:0 0 8px 0;font-family:system-ui,sans-serif;font-size:20px;">Tebrikler!</h3>
+			<p style="margin:0 0 14px 0;font-family:system-ui,sans-serif;color:#444;">DAHA FAZLASI İÇİN</p>
+			<a id="downloadBtn" href="https://play.google.com/store/apps/details?id=com.dogan.posta&referrer=apps" target="_blank" rel="noopener"
+				style="display:block;padding:14px 18px;background:linear-gradient(135deg,#ff5f6d 0%,#ffc371 100%);color:#fff;text-decoration:none;border-radius:12px;font-family:system-ui,sans-serif;font-weight:700;letter-spacing:.2px;box-shadow:0 10px 24px rgba(255,95,109,.35);transform:translateZ(0);animation:pulse 1.6s ease-in-out infinite;margin:0 auto 10px auto;max-width:260px;">
+				İNDİR
+			</a>
+		</div>
+	</div>
+	<style>
+	@keyframes pulse{0%,100%{filter:saturate(1);box-shadow:0 10px 24px rgba(255,95,109,.35)}50%{filter:saturate(1.15);box-shadow:0 14px 30px rgba(255,95,109,.55)}}
+	</style>
+	<script>
+	(function(){
+		const overlay=document.getElementById('downloadOverlay');
+		const closeBtn=document.getElementById('overlayClose');
+		if(closeBtn) closeBtn.addEventListener('click',()=>{ overlay.style.display='none'; });
+		let shownOnce=false;
+		function show(){ if(!shownOnce){ shownOnce=true; overlay.style.display='flex'; } }
+		window.showDownloadOverlay=function(){ show(); };
+		(function watchLevel(){
+			let lastShownFor=null;
+			setInterval(()=>{
+				try{
+					for(let i=0;i<localStorage.length;i++){
+						const k=localStorage.key(i);
+						if(!k||k.indexOf('save_current_level')!==0) continue;
+						const v=parseInt(localStorage.getItem(k),10);
+						if(!isNaN(v) && v>=4){
+							if(lastShownFor!==v){ lastShownFor=v; show(); }
+							return;
+						}
+					}
+				}catch(e){}
+			}, 800);
+		})();
+		const originalAlert=window.alert;
+		window.alert=function(msg){
+			try{
+				if(typeof msg==='string' && (msg.indexOf('You have completed all levels')!==-1 || msg.indexOf('completed all levels')!==-1)){
+					show();
+					return;
+				}
+			}catch(e){}
+			originalAlert.call(window,msg);
+		};
+	})();
+	</script>
+	<script src="scripts/supportcheck.js"></script>
+	<script src="scripts/offlineclient.js" type="module"></script>
+	<script src="scripts/main.js" type="module"></script>
+	<script src="scripts/register-sw.js" type="module"></script>
+</body>
+</html>
